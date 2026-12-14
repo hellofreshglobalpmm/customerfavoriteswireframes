@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family recipe contest: interactive prototype</title>
+<style>
+:root{--green:#0b7a45;--lime:#b5f06b;--cream:#faf8f3;--ink:#1d1d1b;--mute:#6b6b6b;--white:#fff;--line:#bdbdbd}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#e9e7e1;padding:24px 16px}
+h1.page{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+
+/* web */
+.web{max-width:1000px;margin:0 auto 40px;border-radius:14px;overflow:hidden;background:var(--green);box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.hero{position:relative;height:400px;background:url('images/hero-web.jpg') center/cover,linear-gradient(160deg,#3f5a6e 0%,#8a6a4a 45%,#d9b08c 100%);display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;color:#fff;padding:0 6%}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.6) 100%)}
+.hero > *:not(.logo){position:relative}
+.logo{position:absolute;top:20px;left:24px;background:var(--green);border-radius:10px;padding:8px 12px;z-index:1}
+.logo img{height:40px;display:block}
+.hero h2{font-size:38px;line-height:1.12;margin:0 0 14px;max-width:340px}
+.hero p{font-size:16px;margin:0 0 22px;max-width:340px;line-height:1.45}
+.cta{background:var(--lime);color:var(--ink);font-weight:bold;border-radius:24px;padding:12px 22px;font-size:15px;display:inline-block}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:30px 28px;background:var(--cream);color:var(--ink)}
+.pillar .tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);font-weight:bold;margin-bottom:6px}
+.pillar h4{font-size:17px;margin:0 0 6px;line-height:1.25}
+.pillar p{font-size:13px;margin:0;line-height:1.5;color:#3a3a38}
+.board{padding:36px 28px 28px;color:#fff}
+.board h3{font-size:28px;text-align:center;margin:0 0 20px}
+.controls{display:flex;justify-content:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+.controls input,.controls select{font-size:14px;border-radius:20px;border:none;padding:10px 16px;background:#fff;color:var(--ink);min-width:230px}
+.grid{column-count:3;column-gap:16px}
+.card{break-inside:avoid;background:#fff;color:var(--ink);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.photo{position:relative;width:100%}
+.bm{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bm.on{background:var(--lime);color:var(--ink)}
+.bm svg path{fill:none;stroke:currentColor;stroke-width:1.8}
+.bm.on svg path{fill:currentColor}
+.info{padding:12px 14px 14px;position:relative}
+.info h4{margin:0 0 4px;font-size:16px;line-height:1.25}
+.info h4 span{color:var(--green)}
+.count{font-size:12px;color:var(--mute);text-align:right}
+.count b{color:var(--ink)}
+.foot{text-align:center;font-size:12px;color:#d6eadf;margin-top:14px}
+@media (max-width:760px){.grid{column-count:2}.hero h2{font-size:28px}.pillars{grid-template-columns:1fr}}
+
+/* in-app */
+.app-wrap{display:flex;justify-content:center}
+.phone{width:375px;height:780px;border:2px solid var(--ink);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:var(--cream);position:relative}
+.status{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:14px;font-weight:bold;background:var(--green);color:#fff}
+.ahead{background:var(--green);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 18px 14px}
+.ahead b{font-size:20px}
+.ahead .ic{width:22px;height:22px;border:2px solid #fff;border-radius:5px;opacity:.9}
+.app{flex:1;overflow:hidden;padding:12px 12px 0;position:relative}
+.banner{background:var(--lime);border-radius:14px;padding:16px 14px;display:flex;align-items:center;gap:10px;font-weight:bold;font-size:15px;margin-bottom:22px}
+.socials{display:flex;gap:-4px}
+.socials i{width:18px;height:18px;border-radius:50%;display:inline-block;margin-right:-4px;border:2px solid var(--lime)}
+.socials i:nth-child(1){background:#e1306c}
+.socials i:nth-child(2){background:#111}
+.socials i:nth-child(3){background:#ff0000}
+.banner .arrow{margin-left:auto;font-size:22px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px}
+.sechead b{font-size:19px;line-height:1.2;max-width:240px}
+.sechead u{font-size:14px;font-weight:bold;white-space:nowrap}
+.sechead.small b{font-size:17px}
+.note{font-size:12px;color:var(--mute);margin:0 0 12px}
+.carousel{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:18px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.pcard{flex:0 0 150px;position:relative}
+.pimg{height:180px;border-radius:12px;position:relative}
+.pimg .bm{top:8px;right:8px;width:30px;height:30px}
+.pcard h5{margin:8px 0 2px;font-size:14px;line-height:1.2}
+.pcard .n{font-size:12px;color:var(--green);font-weight:bold}
+.src{position:absolute;bottom:8px;left:8px;background:#fff;border-radius:10px;font-size:11px;padding:3px 8px;font-weight:bold}
+.fab{position:absolute;right:16px;bottom:82px;width:58px;height:58px;border-radius:14px;background:var(--ink);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex;justify-content:space-between;border-top:1px solid #ddd;background:#efece4;padding:8px 6px 14px;font-size:11px;color:var(--mute)}
+.tabs span{flex:1;text-align:center;padding:4px 2px}
+.tabs .active{background:#e0ddd4;border-radius:10px;color:var(--ink);font-weight:bold}
+.tabs .ico{display:block;margin:0 auto 4px;width:20px;height:20px;border:1.5px solid currentColor;border-radius:5px}
+.phone-grid{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;align-items:flex-start;max-width:1000px;margin:0 auto}
+.notes{max-width:1000px;margin:36px auto 0;background:#fff;border-radius:12px;padding:18px 22px;font-size:14px;line-height:1.5}
+.notes h3{margin:0 0 8px;font-size:16px}
+.notes li{margin-bottom:6px}
+.notes ul{padding-left:20px;margin:0}
+.todo{color:#8a4b00;font-size:12px}
+[hidden]{display:none!important}
+#view-coll{overflow-y:auto}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:24px}
+.cgrid .pcard{flex:none}
+.cgrid .pimg{height:150px}
+#sortchip{cursor:pointer;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 12px}
+.contest{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 16px}
+.contest img{width:100%;height:120px;object-fit:cover;display:block}
+.cbody{padding:12px 14px 14px}
+.cbody b{font-size:16px}
+.cbody p{margin:4px 0 8px}
+.cbody ul{margin:0 0 8px;padding-left:18px;font-size:12px;line-height:1.5}
+.assets{margin:6px 0 24px}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.asset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px}
+.asset b{display:block;margin-top:2px}
+.aimg{height:70px;border-radius:6px;background:#d9d6cc center/cover}
+.asset a{display:inline-block;margin-top:6px;color:var(--green);font-weight:bold}
+</style></head><body>
+
+<h1 class="page">Family recipe contest: interactive prototype</h1>
+<p class="sub">Visual language taken from the BNL campaign landing page (web) and the live Cookbook tab (in-app). Bookmark icons save and re-rank live. Images are gradient placeholders.</p>
+
+<p class="label">1. Web landing page (BNL-style layout)</p>
+<section class="web">
+  <div class="hero">
+    <div class="logo"><img src="images/hellofresh-lockup.svg" alt="HelloFresh"></div>
+    <h2>Every family has a recipe worth sharing.</h2>
+    <p>Discover family recipes from across the country. Save the ones you love, and cook one this week.</p>
+    <span class="cta">Browse family recipes</span>
+  </div>
+  <div class="pillars">
+    <div class="pillar"><h4>Your family's recipe, celebrated</h4><p>Share the dish your family cooks on repeat, with the story behind it. Your everyday cooking could inspire other families.</p></div>
+    <div class="pillar"><h4>Share it, and you could win</h4><p>Winning recipes go on the HelloFresh menu, so everyone can cook them. Winners also take home a prize.</p></div>
+    <div class="pillar"><h4>Tested before it reaches your table</h4><p>Our test kitchen develops and films every winning recipe. When you cook it, you know it has been tried and checked.</p></div>
+  </div>
+  <div class="board">
+    <h3>Family favourites to cook this week</h3>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search family recipes">
+      <select id="sort"><option value="saves">Most saved</option><option value="recent">Newest</option></select>
+    </div>
+    <div class="grid" id="grid">
+      <article class="card" data-saves="1284" data-order="4" data-title="sunday ragù ferrara">
+        <div class="photo" style="height:260px;background:url('images/sunday-ragu.jpg') center/cover,linear-gradient(160deg,#c46a3c,#6e3519)"><button class="bm" aria-label="Save"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div>
+        <div class="info"><h4>Sunday ragù <span>of the Ferrara family</span></h4><div class="count"><b class="n">1,284</b> saves</div></div>
+      </article>
+      <article class="card" data-saves="932" data-order="1" data-title="dad's pancakes okafor">
+        <div class="photo" style="height:190px;background:url('images/dads-pancakes.jpg') center/cover,linear-gradient(160deg,#e8c27a,#a8752a)"><button class="bm" aria-label="Save"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div>
+        <div class="info"><h4>Dad's pancakes <span>of the Okafor family</span></h4><div class="count"><b class="n">932</b> saves</div></div>
+      </article>
+      <article class="card" data-saves="517" data-order="6" data-title="gran's apple cake de vries">
+        <div class="photo" style="height:230px;background:url('images/grans-apple-cake.jpg') center/cover,linear-gradient(160deg,#9bc47a,#3f6a26)"><button class="bm" aria-label="Save"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div>
+        <div class="info"><h4>Gran's apple cake <span>of the de Vries family</span></h4><div class="count"><b class="n">517</b> saves</div></div>
+      </article>
+      <article class="card" data-saves="411" data-order="2" data-title="spiced lentil dhal murphy">
+        <div class="photo" style="height:200px;background:url('images/spiced-lentil-dhal.jpg') center/cover,linear-gradient(160deg,#e0a04b,#8a4d17)"><button class="bm" aria-label="Save"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div>
+        <div class="info"><h4>Spiced lentil dhal <span>of the Murphy family</span></h4><div class="count"><b class="n">411</b> saves</div></div>
+      </article>
+      <article class="card" data-saves="288" data-order="5" data-title="sticky honey chicken noodles lindqvist">
+        <div class="photo" style="height:250px;background:url('images/sticky-honey-noodles.jpg') center/cover,linear-gradient(160deg,#8a5a3c,#2f1d12)"><button class="bm" aria-label="Save"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div>
+        <div class="info"><h4>Sticky honey chicken noodles <span>of the Lindqvist family</span></h4><div class="count"><b class="n">288</b> saves</div></div>
+      </article>
+      <article class="card" data-saves="204" data-order="3" data-title="mum's shepherd's pie o'neill">
+        <div class="photo" style="height:210px;background:url('images/mums-shepherds-pie.jpg') center/cover,linear-gradient(160deg,#b8c9a0,#56683f)"><button class="bm" aria-label="Save"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div>
+        <div class="info"><h4>Mum's shepherd's pie <span>of the O'Neill family</span></h4><div class="count"><b class="n">204</b> saves</div></div>
+      </article>
+    </div>
+    <p class="foot">The most saved recipes rise to the top. Contest rules and privacy links go here.</p>
+  </div>
+</section>
+
+<p class="label">2. In-app Cookbook tab with contest collection</p>
+<div class="app-wrap">
+  <div class="phone">
+    <div class="status"><span>14:55</span><span>5G 47%</span></div>
+    <header class="ahead" id="hdr-home"><span class="ic"></span><b>Cookbook</b><span class="ic"></span></header>
+    <header class="ahead" id="hdr-coll" hidden><span data-open="home" style="cursor:pointer;font-size:26px;line-height:1">&lsaquo;</span><b>Family favourites</b><span class="ic"></span></header>
+    <div class="app" id="view-home">
+      <div class="banner"><span class="socials"><i></i><i></i><i></i></span><span>Save a recipe from Instagram, TikTok or YouTube</span><span class="arrow">&rsaquo;</span></div>
+
+      <div class="sechead"><b>Family favourites to cook this week</b><u data-open="collection" style="cursor:pointer">See all</u></div>
+      <p class="note">Save the ones you love. The most saved rise to the top.</p>
+      <div class="carousel" id="pcarousel">
+        <div class="pcard" data-id="ragu" data-saves="1284"><div class="pimg" style="background:url('images/sunday-ragu.jpg') center/cover,linear-gradient(160deg,#c46a3c,#6e3519)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Sunday ragù</h5><span class="n">1,284 saves</span></div>
+        <div class="pcard" data-id="pancakes" data-saves="932"><div class="pimg" style="background:url('images/dads-pancakes.jpg') center/cover,linear-gradient(160deg,#e8c27a,#a8752a)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Dad's pancakes</h5><span class="n">932 saves</span></div>
+        <div class="pcard" data-id="cake" data-saves="517"><div class="pimg" style="background:url('images/grans-apple-cake.jpg') center/cover,linear-gradient(160deg,#9bc47a,#3f6a26)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Gran's apple cake</h5><span class="n">517 saves</span></div>
+      </div>
+
+      <div class="sechead small"><b>Recently saved</b><u>Browse all</u></div>
+      <div class="carousel">
+        <div class="pcard"><div class="pimg" style="height:230px;background:url('images/sticky-honey-noodles.jpg') center/cover,linear-gradient(160deg,#8a5a3c,#2f1d12)"><span class="src">Instagram</span></div><h5>Sticky honey chicken noodles</h5></div>
+        <div class="pcard"><div class="pimg" style="height:230px;background:url('images/mums-shepherds-pie.jpg') center/cover,linear-gradient(160deg,#b8c9a0,#56683f)"><span class="src">Instagram</span></div><h5>Mum's shepherd's pie</h5></div>
+      </div>
+
+      <div class="fab">+</div>
+    </div>
+    <div class="app" id="view-coll" hidden>
+      <div class="contest">
+        <img src="images/hero-web.jpg" alt="Family cooking together">
+        <div class="cbody">
+          <b>Family recipe contest</b>
+          <p class="note">Every family has a recipe worth sharing. Share yours for a chance to win a prize.</p>
+          <ul>
+            <li>Winning recipes go on the HelloFresh menu, so everyone can cook them</li>
+            <li>Our test kitchen develops and films every winning recipe</li>
+          </ul>
+          <span class="meta">Contest rules and privacy links go here.</span>
+        </div>
+      </div>
+      <p class="note" style="margin:4px 0 10px">Save the ones you love. The most saved rise to the top.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="sortchip" data-sort="saves">Most saved</span><span class="meta">6 recipes</span></div>
+      <div class="cgrid" id="cgrid">
+        <div class="pcard" data-id="ragu" data-order="6" data-saves="1284"><div class="pimg" style="background:url('images/sunday-ragu.jpg') center/cover,linear-gradient(160deg,#c46a3c,#6e3519)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Sunday ragù</h5><span class="n">1,284 saves</span><div class="meta">of the Ferrara family</div></div>
+        <div class="pcard" data-id="pancakes" data-order="5" data-saves="932"><div class="pimg" style="background:url('images/dads-pancakes.jpg') center/cover,linear-gradient(160deg,#e8c27a,#a8752a)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Dad's pancakes</h5><span class="n">932 saves</span><div class="meta">of the Okafor family</div></div>
+        <div class="pcard" data-id="cake" data-order="4" data-saves="517"><div class="pimg" style="background:url('images/grans-apple-cake.jpg') center/cover,linear-gradient(160deg,#9bc47a,#3f6a26)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Gran's apple cake</h5><span class="n">517 saves</span><div class="meta">of the de Vries family</div></div>
+        <div class="pcard" data-id="dhal" data-order="3" data-saves="411"><div class="pimg" style="background:url('images/spiced-lentil-dhal.jpg') center/cover,linear-gradient(160deg,#e0a04b,#8a4d17)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Spiced lentil dhal</h5><span class="n">411 saves</span><div class="meta">of the Murphy family</div></div>
+        <div class="pcard" data-id="noodles" data-order="2" data-saves="288"><div class="pimg" style="background:url('images/sticky-honey-noodles.jpg') center/cover,linear-gradient(160deg,#8a5a3c,#2f1d12)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Sticky honey chicken noodles</h5><span class="n">288 saves</span><div class="meta">of the Lindqvist family</div></div>
+        <div class="pcard" data-id="pie" data-order="1" data-saves="204"><div class="pimg" style="background:url('images/mums-shepherds-pie.jpg') center/cover,linear-gradient(160deg,#b8c9a0,#56683f)"><button class="bm" data-bm aria-label="Save"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1 1h12v14l-6-4-6 4z"/></svg></button></div><h5>Mum's shepherd's pie</h5><span class="n">204 saves</span><div class="meta">of the O'Neill family</div></div>
+      </div>
+      <section class="assets">
+        <div class="sechead small"><b>Marketing assets</b></div>
+        <p class="note">Files for DHC, social and in-app use. Placeholders until final art is signed off.</p>
+        <div class="agrid">
+          <div class="asset"><div class="aimg" style="background-image:url('images/hero-web.jpg')"></div><b>Hero banner</b><div class="meta">Wide format, web and in-app</div><a href="images/hero-web.jpg" download>Download</a></div>
+          <div class="asset"><div class="aimg"></div><b>Social post</b><div class="meta">1:1 or 4:5. Coming soon</div></div>
+          <div class="asset"><div class="aimg"></div><b>Recipe card</b><div class="meta">4:5 with logo lockup. Coming soon</div></div>
+          <div class="asset"><div class="aimg"></div><b>DHC logo lockup</b><div class="meta">Until DHC supplies the final file</div></div>
+        </div>
+      </section>
+    </div>
+    <nav class="tabs">
+      <span><i class="ico"></i>Overview</span>
+      <span><i class="ico"></i>My menu</span>
+      <span><i class="ico"></i>Refer friends</span>
+      <span class="active"><i class="ico"></i>Cookbook</span>
+      <span><i class="ico"></i>Profile</span>
+    </nav>
+  </div>
+</div>
+
+<section class="notes">
+  <h3>What this prototype shows</h3>
+  <ul>
+    <li><b>Web:</b> full-bleed family hero over a green page, search and sort controls, and a masonry grid with the "dish of the Surname family" title format from the BNL page. The count sits bottom right, as on the BNL cards.</li>
+    <li><b>In-app:</b> the live Cookbook tab, including the header, lime entry banner, "See all" link, carousel with bookmark icons, "Recently saved" row with source badges, add button and tab bar.</li>
+    <li><b>Interaction:</b> bookmark icons save and update counts. On the web, the grid re-sorts by saves when "Most saved" is selected. Search filters by recipe or family name.</li>
+  </ul>
+  <p class="todo" style="margin-top:10px">Open: default sort (most saved or most recent). Non-subscriber path on a saved recipe (Subscribe to cook vs Add to box). Localisation per market (prototype is English throughout; the live app screenshot is German).</p>
+</section>
+
+<script>
+const grid = document.getElementById('grid');
+const q = document.getElementById('q');
+const sort = document.getElementById('sort');
+
+function applyWeb() {
+  const term = q.value.trim().toLowerCase();
+  const mode = sort.value;
+  const cards = [...grid.children].sort((a, b) =>
+    mode === 'saves' ? b.dataset.saves - a.dataset.saves : a.dataset.order - b.dataset.order);
+  cards.forEach(c => {
+    grid.appendChild(c);
+    c.style.display = c.dataset.title.includes(term) ? '' : 'none';
+  });
+}
+
+function showView(name) {
+  const coll = name === 'collection';
+  document.getElementById('view-home').hidden = coll;
+  document.getElementById('hdr-home').hidden = coll;
+  document.getElementById('view-coll').hidden = !coll;
+  document.getElementById('hdr-coll').hidden = !coll;
+}
+
+function applyCollection() {
+  const cgrid = document.getElementById('cgrid');
+  const mode = document.getElementById('sortchip').dataset.sort;
+  [...cgrid.children]
+    .sort((a, b) => mode === 'saves' ? b.dataset.saves - a.dataset.saves : a.dataset.order - b.dataset.order)
+    .forEach(c => cgrid.appendChild(c));
+}
+
+document.addEventListener('click', e => {
+  const open = e.target.closest('[data-open]');
+  if (open) return showView(open.dataset.open);
+  const chip = e.target.closest('#sortchip');
+  if (chip) {
+    const next = chip.dataset.sort === 'saves' ? 'recent' : 'saves';
+    chip.dataset.sort = next;
+    chip.textContent = next === 'saves' ? 'Most saved' : 'Newest';
+    return applyCollection();
+  }
+  const btn = e.target.closest('.bm');
+  if (!btn) return;
+  const card = btn.closest('[data-saves]');
+  const on = btn.classList.toggle('on');
+  const n = parseInt(card.dataset.saves, 10) + (on ? 1 : -1);
+  const group = card.dataset.id ? document.querySelectorAll(`[data-id="${card.dataset.id}"]`) : [card];
+  group.forEach(c => {
+    c.dataset.saves = n;
+    c.querySelector('.bm').classList.toggle('on', on);
+    c.querySelectorAll('.n').forEach(el => {
+      el.textContent = el.closest('.pcard') ? n.toLocaleString('en-GB') + ' saves' : n.toLocaleString('en-GB');
+    });
+  });
+  if (card.closest('#grid')) applyWeb();
+  applyCollection();
+});
+
+q.addEventListener('input', applyWeb);
+sort.addEventListener('change', applyWeb);
+applyWeb();
+applyCollection();
+</script>
+</body></html>
